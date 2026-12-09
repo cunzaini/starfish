@@ -15,7 +15,11 @@
 | [M3ID](https://arxiv.org/abs/2403.14003)（Multi-Modal Mutual-Information Decoding） | CVPR 2024 | - |
 | [ICD](https://aclanthology.org/2024.findings-acl.937/)（Instruction Contrastive Decoding） | ACL 2024 Findings | [PostMindLab/ICD](https://github.com/PostMindLab/ICD) |
 | [MFCD](https://aclanthology.org/2025.emnlp-main.1452/)（Multi-Frequency Contrastive Decoding） | EMNLP 2025 | [liubq-dev/mfcd](https://github.com/liubq-dev/mfcd) |
-|  |  |  |
+| [CODE](https://ivy-lvlm.github.io/CODE/)（COuntering DEscription Contrastive Decoding） | NeurIPS 2024 | [IVY-LVLM/CODE](https://github.com/IVY-LVLM/CODE) |
+| [SID](https://arxiv.org/abs/2408.02032)（Self-Introspective Decoding） | ICLR 2025 | [huofushuo/SID](https://github.com/huofushuo/SID) |
+| [DAMRO](https://aclanthology.org/2024.emnlp-main.439/)（Dive into the Attention Mechanism of LVLM to Reduce Object Hallucination） | EMNLP 2024 | [coder-gx/DAMRO](https://github.com/coder-gx/DAMRO) |
+| [AGLA](https://sg-vilab.github.io/publication/an2024agla/)（Assembly of Global and Local Attention） | CVPR 2025 | [Lackel/AGLA](https://github.com/Lackel/AGLA) |
+| [HALC](https://proceedings.mlr.press/v235/chen24bi.html)（Adaptive Focal-Contrast Decoding） | ICML 2024 | [BillChan226/HALC](https://github.com/BillChan226/HALC) |
 
 ## 文件结构
 
