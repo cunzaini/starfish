@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starfish 实时推理 · Live</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="live.css">
+<script>
+(() => {
+  let m = "system";
+  try { m = localStorage.getItem("starfish-sim-theme") || "system"; } catch {}
+  const q = matchMedia("(prefers-color-scheme: dark)");
+  const apply = () => {
+    const t = m === "system" ? (q.matches ? "dark" : "light") : m;
+    document.documentElement.dataset.theme = t;
+  };
+  q.addEventListener("change", () => m === "system" && apply());
+  window.StarfishSimTheme = {
+    get: () => m,
+    set: (next) => {
+      m = next;
+      try { next === "system" ? localStorage.removeItem("starfish-sim-theme") : localStorage.setItem("starfish-sim-theme", next); } catch {}
+      apply();
+    }
+  };
+  apply();
+})();
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-bird" id="brandStar" aria-hidden="true"></div>
+    <div class="brand-text">
+      <h1>Starfish 实时推理</h1>
+      <p>真实 LVLM · CPU 逐 Token 推理 · eye.pt 动态路由 · 对比解码可视化</p>
+    </div>
+  </div>
+  <div class="top-ctrls">
+    <div class="ctrl-group" role="group" aria-label="载体动效">
+      <button type="button" data-style="star" aria-pressed="true">灵动海星</button>
+      <button type="button" data-style="dot" aria-pressed="false">极简光点</button>
+    </div>
+    <div class="ctrl-group" role="group" aria-label="播放倍速">
+      <button type="button" data-speed="0.5" aria-pressed="false">0.5x</button>
+      <button type="button" data-speed="1" aria-pressed="true">1x</button>
+      <button type="button" data-speed="2" aria-pressed="false">2x</button>
+      <button type="button" data-speed="4" aria-pressed="false">4x</button>
+    </div>
+    <button type="button" class="ctrl-btn" id="btnMotion" aria-pressed="false">减弱动效</button>
+    <button type="button" class="ctrl-btn" id="btnTheme">深色 / 浅色</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="rt" id="lv">
+    <div class="lv-bar">
+      <div class="lv-row">
+        <label class="lv-field"><span>样本</span>
+          <select id="sampleSel" aria-label="AMBER 测试样本"><option value="">加载中…</option></select>
+        </label>
+        <div class="lv-thumb" id="thumb" title="样本缩略图">—</div>
+        <button type="button" class="ctrl-btn" id="btnUpload">上传图片</button>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <label class="lv-field lv-grow"><span>问题</span>
+          <input type="text" id="question" value="Describe this image." spellcheck="false" aria-label="提问">
+        </label>
+        <label class="lv-field"><span>最大 Token</span>
+          <input type="number" id="maxTok" min="1" max="128" step="1" value="64" aria-label="最大 Token 数">
+        </label>
+        <span class="lv-status">
+          <span class="lv-pill" id="statusPill" data-state="connecting">连接中</span>
+          <span class="lv-hint" id="statusHint"></span>
+        </span>
+      </div>
+      <div class="lv-row">
+        <div class="lv-actions" id="actionPicker">
+          <div class="lv-actions-head">
+            <span class="lv-actions-title">允许动作</span>
+            <button type="button" class="lv-allbtn" id="btnAllActions" title="选中全部六种动作">全选</button>
+            <span class="lv-action-count" id="actionCount" aria-live="polite">已选 6/6</span>
+            <span class="lv-action-sum" id="actionSum"
+              title="Eye 路由器只在已选动作内做 softmax：未选动作概率精确为 0，已选动作概率归一化为 1">已选 Σp = 100% · 未选 = 0</span>
+            <span class="lv-action-warn" id="actionWarn" role="status" hidden>至少选择 1 种动作才能开始生成</span>
+          </div>
+          <div class="lv-action-grid" id="actionGrid" role="group" aria-label="允许的路由动作（多选）"></div>
+        </div>
+        <div class="lv-run">
+          <button type="button" class="act-btn primary" id="btnStart" disabled>开始生成</button>
+          <button type="button" class="act-btn" id="btnStop" disabled>停止</button>
+          <button type="button" class="act-btn" id="btnStep" disabled>单步</button>
+          <button type="button" class="act-btn" id="btnPause">暂停动画</button>
+          <button type="button" class="act-btn" id="btnReset">重置</button>
+          <span class="lv-backlog" id="backlog" hidden>待播放 0</span>
+        </div>
+      </div>
+    </div>
+    <div class="rt-stage" id="lvStage">
+      <svg class="rt-wires" id="lvWires" aria-hidden="true"></svg>
+      <svg class="rt-flows" id="lvFlows" aria-hidden="true"></svg>
+      <svg class="rt-sky" id="lvSky" aria-hidden="true"><g class="rt-held" id="lvHeld"></g></svg>
+      <div class="rt-node rt-src scene-card" id="lvSrc">
+        <div class="scene-art" id="sceneArt"></div>
+        <div class="scene-meta"><b>Frozen LVLM</b><small id="sceneQuery">Q: Describe this image.</small></div>
+        <div class="h-states" id="hStates"></div>
+      </div>
+      <div class="rt-node rt-hub" id="lvHub">
+        <div class="rt-bird" id="hubStar" aria-hidden="true"></div>
+        <b>Starfish &#x1D4AE;<sub>&#x03C6;</sub></b>
+        <small>Eye 路由器 · 隐状态 h<sub>t</sub> 选路</small>
+        <i id="hubChip">待机</i>
+        <div class="hub-bars" id="hubBars" aria-label="六种动作的路由概率（未选为 0）"></div>
+      </div>
+      <ol class="rt-accts" id="lvAccts" aria-label="六个星臂"></ol>
+    </div>
+    <div class="inspector">
+      <div class="insp-box">
+        <div class="insp-head"><b>实时 Token 流与动作序列</b><span>点击任意 Token 回看该步路由子集与 Logits</span></div>
+        <div class="tok-stream" id="tokStream"></div>
+        <div class="seq-strip" id="seqStrip"></div>
+        <div class="lv-note" id="streamNote"></div>
+      </div>
+      <div class="insp-box">
+        <div class="insp-head"><b>对比解码 Logits 面板</b><span class="insp-step" id="inspStep">t = 0</span></div>
+        <div class="route-line" id="routeLine">路由子集 6/6 · 未选动作概率恒为 0</div>
+        <div class="eq-line" id="eqLine">&#x2113;<sub>cd</sub> = m&#x00B7;log p(y<sub>t</sub>|v,q,y<sub>&lt;t</sub>) &#x2212; n&#x00B7;log p(y<sub>t</sub>|v*,q*,y<sub>&lt;t</sub>)</div>
+        <div class="logits-box" id="logitsBox"></div>
+      </div>
+    </div>
+    <div class="rt-foot">
+      <p class="rt-cap" id="lvCap" aria-live="polite">正在连接后端…</p>
+      <div class="rt-stats">
+        <span><b id="stTokens">0</b><span>已生成 Token</span></span>
+        <span><b id="stNoAct">0</b><span>eye 选 No action</span></span>
+        <span><b id="stFwd">0</b><span>LVLM 前向总数</span><i class="lv-sub">固定 CD 2× &#x00B7; <span id="stFwdFix">0</span></i></span>
+        <span><b id="stMs">—</b><span>平均 ms/Token</span></span>
+        <span><b id="stDev">—</b><span>device</span></span>
+      </div>
+    </div>
+    <div class="lv-dist">
+      <span class="lv-dist-label">动作分布</span>
+      <div class="lv-dist-bar" id="lvDist"></div>
+      <span class="lv-dist-legend" id="lvDistLegend">—</span>
+    </div>
+  </section>
+</main>
+<script defer src="icons.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="live.js"></script>
+</body>
+</html>

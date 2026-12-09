@@ -1,0 +1,249 @@
+/* Starfish 实时推理页 —— 在 styles.css 之上叠加的紧凑布局与控制条
+   （styles.css 保持不动，本文件只做覆盖与新增） */
+
+.top-ctrls a.ctrl-btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- 控制条 ---------- */
+.lv-bar { display: grid; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.lv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lv-field { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink3); min-width: 0; }
+.lv-field > span { white-space: nowrap; }
+.lv-field select, .lv-field input {
+  font: inherit; font-size: 12.5px; color: var(--ink); background: var(--bg2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 0;
+  transition: border-color .18s, background .18s;
+}
+.lv-field select:focus, .lv-field input:focus { outline: none; border-color: var(--ink3); background: var(--card); }
+.lv-field select { max-width: 18em; }
+.lv-field input[type="text"] { width: 16em; }
+.lv-field input[type="number"] { width: 4.6em; }
+.lv-field :disabled { opacity: .5; cursor: not-allowed; }
+.lv-field.lv-grow { flex: 1 1 16em; }
+.lv-field.lv-grow input { width: 100%; }
+
+.lv-thumb {
+  width: 42px; height: 30px; flex: none; border-radius: 6px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--bg2); display: grid; place-items: center;
+  font-size: 9.5px; color: var(--ink3);
+}
+.lv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.lv-status { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.lv-pill {
+  font-size: 11.5px; font-weight: 560; line-height: 1.5; white-space: nowrap;
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--ink2);
+}
+.lv-pill[data-state="ready"] { color: var(--green); border-color: color-mix(in srgb, var(--green) 42%, var(--line)); background: color-mix(in srgb, var(--green) 10%, var(--card)); }
+.lv-pill[data-state="busy"] { color: var(--vcd); border-color: color-mix(in srgb, var(--vcd) 45%, var(--line)); background: color-mix(in srgb, var(--vcd) 10%, var(--card)); }
+.lv-pill[data-state="loading"], .lv-pill[data-state="connecting"] { color: var(--ink3); }
+.lv-pill[data-state="down"], .lv-pill[data-state="error"] { color: var(--red); border-color: color-mix(in srgb, var(--red) 42%, var(--line)); background: color-mix(in srgb, var(--red) 9%, var(--card)); }
+.lv-hint { font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink3); }
+.lv-hint:empty { display: none; }
+
+.lv-run { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.act-btn.primary {
+  background: var(--ink); color: var(--card); border-color: var(--ink); font-weight: 560;
+}
+.act-btn.primary:hover { color: var(--card); opacity: .88; }
+.act-btn:disabled, .ctrl-btn:disabled { opacity: .42; cursor: not-allowed; }
+.act-btn:disabled:hover { color: var(--ink2); border-color: var(--line); }
+.act-btn.primary:disabled:hover { color: var(--card); }
+.lv-backlog {
+  font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 8px; border-radius: 999px; background: var(--bg2); color: var(--ink2);
+  border: 1px solid var(--line); white-space: nowrap;
+}
+.lv-backlog.fast { color: var(--vcd); border-color: color-mix(in srgb, var(--vcd) 45%, var(--line)); }
+
+/* ---------- 六种动作多选区（No action / AvisC / VCD / M3ID / ICD / MFCD） ---------- */
+.lv-actions { flex: 1 1 30em; min-width: 0; display: grid; gap: 6px; }
+.lv-actions-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.lv-actions-title { font-size: 11.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+.lv-allbtn {
+  font: inherit; font-size: 11px; font-weight: 540; color: var(--ink2);
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 7px;
+  padding: 2px 8px; cursor: pointer; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.lv-allbtn:hover:not(:disabled) { color: var(--ink); border-color: var(--ink3); background: var(--card); }
+.lv-allbtn:disabled { opacity: .45; cursor: not-allowed; }
+.lv-action-count {
+  font: 600 10.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink2); background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+}
+.lv-action-count.none {
+  color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, var(--line));
+  background: color-mix(in srgb, var(--red) 8%, var(--card));
+}
+.lv-action-sum {
+  font: 10.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink3); white-space: nowrap;
+}
+.lv-action-warn { font-size: 11px; font-weight: 560; color: var(--red); white-space: nowrap; }
+.lv-action-warn[hidden] { display: none; }
+
+.lv-action-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.lv-action {
+  position: relative; display: flex; align-items: center; gap: 5px; min-width: 0;
+  padding: 4px 7px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg2); color: var(--ink3); font-size: 11.5px; cursor: pointer;
+  user-select: none; transition: color .15s, border-color .15s, background .15s, opacity .15s;
+}
+.lv-action:hover { color: var(--ink); border-color: var(--ink3); }
+.lv-action input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.lv-action-box {
+  width: 12px; height: 12px; flex: none; display: grid; place-items: center;
+  border: 1.5px solid var(--line); border-radius: 3.5px; background: var(--card);
+  transition: background .15s, border-color .15s;
+}
+.lv-action-box::after {
+  content: ""; width: 3.5px; height: 7px; opacity: 0;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(42deg) translateY(-1px); transition: opacity .12s;
+}
+.lv-action-ic { width: 13px; height: 13px; flex: none; display: inline-flex; opacity: .8; }
+.lv-action-ic svg { width: 13px; height: 13px; display: block; }
+.lv-action-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 540; }
+.lv-action.on {
+  color: var(--ink); background: color-mix(in srgb, var(--act-c) 9%, var(--card));
+  border-color: color-mix(in srgb, var(--act-c) 40%, var(--line));
+}
+.lv-action.on .lv-action-box { background: var(--act-c); border-color: var(--act-c); }
+.lv-action.on .lv-action-box::after { opacity: 1; }
+.lv-action.on .lv-action-ic { color: var(--act-c); opacity: 1; }
+.lv-action input:focus-visible ~ .lv-action-box {
+  outline: 2px solid color-mix(in srgb, var(--act-c) 55%, transparent); outline-offset: 1px;
+}
+.lv-action.disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- 未选动作：卡片与中枢概率柱弱化并标注“未选” ---------- */
+.rt-accts li.off { opacity: .55; border-style: dashed; }
+.rt-accts li.off:hover { opacity: .72; }
+.rt-accts li.off .dot { background: transparent; border-color: var(--line); }
+.rt-accts li.off em { font-size: 10px; letter-spacing: .02em; color: var(--ink2); font-weight: 600; }
+.rt-accts li.off .bar { background: transparent; }
+.rt-accts li.off .bar i { width: 0 !important; }
+.rt-hub .hub-bar.off { opacity: .5; }
+.rt-hub .hub-bar.off .track {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 78%, var(--ink3));
+  background: repeating-linear-gradient(135deg, transparent 0 4px,
+    color-mix(in srgb, var(--line) 58%, transparent) 4px 6px);
+}
+.rt-hub .hub-bar .hb-lab { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-hub .hub-bar.off .hb-lab { color: var(--ink3); font-weight: 600; }
+
+/* 隐状态链末尾改标“路由输入 h_t”，不再伪装成决策 Token */
+.h-chip.route { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+/* Logits 面板顶部的路由子集摘要 */
+.route-line {
+  font: 500 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink2); background: var(--card); border: 1px solid var(--line);
+  border-radius: 7px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.route-line b { color: var(--ink); font-weight: 650; }
+
+/* ---------- 六臂紧凑卡片：保证 6 张在同一屏内放下 ---------- */
+.rt-stage { padding: 18px 4px 22px; }
+.rt-accts { gap: 5px; }
+.rt-accts li { padding: 6px 9px; row-gap: 3px; column-gap: 8px; border-radius: 10px; font-size: 12px; grid-template-columns: 8px minmax(0, 1fr) auto; }
+.rt-accts li b { gap: 5px; font-size: 12px; }
+.rt-accts li b .ic, .rt-accts li b .ic svg { width: 14px; height: 14px; }
+.rt-accts li b .cause { font-size: 9.5px; padding: 0 4px; border-radius: 4px; }
+.rt-accts li em { font-size: 10.5px; }
+.rt-accts li .bar { height: 3px; }
+.rt-accts li > .subrow { font-size: 10px; gap: 6px; }
+.rt-accts li > .subrow .perturb { font-size: 9.5px; }
+.rt-accts li > .subrow .pick { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 10px; }
+.rt-accts li > .subrow .pick .tokpick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 13em; color: var(--ink); font-weight: 560; }
+.rt-accts li > .subrow .pick .fwd:empty { display: none; }
+.rt-accts li > .subrow .pick .fwd {
+  font: 600 9.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0 4px; border-radius: 4px; white-space: nowrap;
+  color: var(--agent); background: color-mix(in srgb, var(--agent) 14%, transparent);
+}
+.rt-accts .tag { top: -8px; font-size: 10px; padding: 1px 6px; }
+
+/* 中枢六柱概率条 */
+.rt-hub .hub-bars { grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.rt-hub .hub-bar { font-size: 8.5px; gap: 1px; letter-spacing: -.02em; }
+.rt-hub .hub-bar .track { height: 26px; border-radius: 3px; }
+.rt-hub i { font-size: 10.5px; padding: 2px 8px; max-width: 100%; text-align: center; line-height: 1.4; }
+
+/* 等待后端 Token 时的脉冲提示 */
+.rt-hub i.waiting { animation: lvpulse 1.15s ease-in-out infinite; }
+@keyframes lvpulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+:root[data-motion="reduce"] .rt-hub i.waiting { animation: none; opacity: .85; }
+
+/* ---------- 左侧图像卡 ---------- */
+.scene-art { display: grid; place-items: center; min-height: 96px; }
+.scene-art img.lv-shot { display: block; width: 100%; height: auto; max-height: 220px; object-fit: contain; background: var(--bg2); }
+.lv-scene-empty { padding: 22px 10px; font-size: 11.5px; color: var(--ink3); text-align: center; line-height: 1.5; }
+.scene-card.drag { border-style: dashed; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); }
+.lv-drop-hint {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--ink);
+  font-size: 12px; font-weight: 600; pointer-events: none; z-index: 3;
+}
+
+/* ---------- Token 流备注 / 错误 ---------- */
+.lv-note { font-size: 11px; color: var(--ink3); min-height: 1.2em; }
+.lv-note:empty { display: none; }
+.rt-cap.err { color: var(--red); }
+
+/* ---------- Logits 面板 ---------- */
+.lv-lrow {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; align-items: start;
+  padding: 3px 5px; border-radius: 6px; border: 1px solid transparent;
+}
+.lv-lrow.emitted {
+  background: color-mix(in srgb, var(--cd, var(--ink)) 9%, var(--card));
+  border-color: color-mix(in srgb, var(--cd, var(--ink)) 34%, var(--line));
+}
+.lv-ltok {
+  font: 600 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px;
+}
+.lv-ltok .lv-out {
+  font-style: normal; font-size: 9px; font-weight: 600; padding: 0 4px; border-radius: 4px;
+  color: var(--card); background: var(--cd, var(--ink)); flex: none;
+}
+.lv-lbars { display: grid; gap: 2px; min-width: 0; }
+.lv-lbars .ltrack { grid-template-columns: 42px minmax(0, 1fr) 34px; gap: 5px; font-size: 9.5px; }
+.lv-lbars .lbar { height: 4px; }
+.lv-lbars .lbar i { transition: width .22s; }
+
+/* 3× 前向的 MFCD 回程徽标配色 */
+.rt-sky .rt-badge.cost rect { fill: #b55fc9; }
+
+/* ---------- 页脚统计 ---------- */.rt-foot { align-items: flex-start; }
+.rt-stats { gap: 14px; }
+.rt-stats > span b { font-size: 18px; }
+.rt-stats .lv-sub { font-style: normal; font-size: 9.5px; color: var(--ink3); margin-top: 1px; }
+.rt-stats .lv-sub span { color: var(--ink2); font-weight: 600; }
+.rt-cap { font-size: 13px; line-height: 1.5; }
+
+.lv-dist { display: flex; align-items: center; gap: 10px; padding-top: 10px; margin-top: 2px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.lv-dist-label { font-size: 11px; color: var(--ink3); white-space: nowrap; }
+.lv-dist-bar { flex: 1 1 12em; min-width: 8em; height: 8px; border-radius: 4px; background: var(--bg2); overflow: hidden; display: flex; border: 1px solid var(--line); }
+.lv-dist-bar span { display: block; height: 100%; transition: flex-grow .3s; }
+.lv-dist-legend { font: 10.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink3); }
+
+/* ---------- 参考对比区已移除；AMBER 样本图与真值仍在样本下拉中 ---------- */
+
+@media (max-width: 900px) {
+  .lv-status, .lv-run { margin-left: 0; }
+  .lv-field input[type="text"] { width: 100%; }
+  .lv-actions { flex-basis: 100%; }
+  .lv-action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .rt-hub .hub-bars { grid-template-columns: repeat(6, 1fr); }
+  .lv-lrow { grid-template-columns: 70px minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .lv-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-action-sum { white-space: normal; }
+}

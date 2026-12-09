@@ -1,0 +1,9 @@
+# Install the CPU build first (see README); an existing CPU 2.8.0 satisfies this.
+torch==2.8.0
+transformers==5.2.0
+numpy==2.3.3
+Pillow>=10.4,<13
+fastapi==0.162.4
+uvicorn==0.35.0
+python-multipart==0.0.33
+httpx==0.28.1

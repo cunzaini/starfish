@@ -1,0 +1,13 @@
+# 训练与评估依赖。只跑推理和演示，装根目录的 requirements.txt 即可。
+# 训练记录环境为 PyTorch 2.8（CUDA）与 transformers 5.1.0；
+# 推理端锁定 5.2.0，两者不同，复现训练请以本文件为准。
+torch==2.8.0
+transformers==5.1.0
+numpy==2.3.3
+Pillow>=10.4,<13
+requests>=2.31
+nltk>=3.9
+
+# 仅 AMBER 官方评估需要，另外还要下载模型：
+#   python -m spacy download en_core_web_lg
+spacy>=3.7

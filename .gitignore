@@ -1,0 +1,43 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Large models, private data, and generated results
+models/
+checkpoints/
+datasets/
+samples/
+results/
+cache/
+logs/
+shots/
+acl-reports/
+*.log
+*.zip
+*.safetensors
+*.gguf
+*.bin
+*.pt
+!weights/eye.pt
+weights/*
+!weights/eye.pt
+!weights/README.md
+
+# Editor / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
